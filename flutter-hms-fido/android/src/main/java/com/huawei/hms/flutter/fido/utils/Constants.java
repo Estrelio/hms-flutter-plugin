@@ -17,11 +17,8 @@
 package com.huawei.hms.flutter.fido.utils;
 
 public interface Constants {
-    String BIO_AUTH_MANAGER_METHOD_CHANNEL = "com.huawei.hms.flutter.fido/bio_authn_manager";
-    String BIO_AUTH_PROMPT_METHOD_CHANNEL = "com.huawei.hms.flutter.fido/bio_authn_prompt";
-    String FACE_MANAGER_METHOD_CHANNEL = "com.huawei.hms.flutter.fido/face_manager";
     String FIDO_CLIENT_METHOD_CHANNEL = "com.huawei.hms.flutter.fido/fido_client";
     String UNINITIALIZED_OBJECT = "-7";
-    String NOT_A_FRAGMENT_ACTIVITY = "-5";
+    String CANCELLED = "CANCELLED";
     String ILLEGAL_PARAMETER = "-3";
 }

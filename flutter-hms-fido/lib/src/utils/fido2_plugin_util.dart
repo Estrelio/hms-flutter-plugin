@@ -212,21 +212,7 @@ class Fido2PluginUtil {
   static String getAuthenticatorTransportValue(AuthenticatorTransport t) {
     return describeEnum(t);
   }
-
-  static BioAuthnEvent? toBioEvent(String? event) =>
-      _eventMap.containsKey(event) ? _eventMap[event] : null;
-  static const Map<String, BioAuthnEvent> _eventMap = <String, BioAuthnEvent>{
-    'onAuthError': BioAuthnEvent.onAuthError,
-    'onAuthSucceeded': BioAuthnEvent.onAuthSucceeded,
-    'onAuthFailed': BioAuthnEvent.onAuthFailed,
-    'onAuthHelp': BioAuthnEvent.onAuthHelp
-  };
 }
-
-typedef BioAuthnCallback = void Function(BioAuthnEvent? event,
-    {HmsBioAuthnResult? result, int? errCode});
-
-enum BioAuthnEvent { onAuthError, onAuthSucceeded, onAuthFailed, onAuthHelp }
 
 class IllegalParameterException implements Exception {
   String cause;

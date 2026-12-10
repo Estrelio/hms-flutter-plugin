@@ -20,9 +20,6 @@ import android.app.Activity;
 
 import androidx.annotation.NonNull;
 
-import com.huawei.hms.flutter.fido.bioauthnx.BioAuthnManagerMethodHandler;
-import com.huawei.hms.flutter.fido.bioauthnx.BioAuthnPromptMethodHandler;
-import com.huawei.hms.flutter.fido.bioauthnx.FaceManagerMethodHandler;
 import com.huawei.hms.flutter.fido.fidoclient.FidoClientMethodHandler;
 import com.huawei.hms.flutter.fido.utils.Constants;
 
@@ -36,9 +33,6 @@ public class HuaweiFidoPlugin implements FlutterPlugin, ActivityAware {
     private FlutterPluginBinding mFlutterPluginBinding;
     private ActivityPluginBinding mActivityPluginBinding;
 
-    private MethodChannel bioAuthnManagerMethodChannel;
-    private MethodChannel bioAuthnPromptMethodChannel;
-    private MethodChannel faceManagerMethodChannel;
     private MethodChannel fidoClientMethodChannel;
 
     private void onAttachedToEngine(final BinaryMessenger messenger, final Activity activity) {
@@ -47,17 +41,10 @@ public class HuaweiFidoPlugin implements FlutterPlugin, ActivityAware {
     }
 
     private void initChannels(BinaryMessenger messenger) {
-        bioAuthnManagerMethodChannel = new MethodChannel(messenger, Constants.BIO_AUTH_MANAGER_METHOD_CHANNEL);
-        bioAuthnPromptMethodChannel = new MethodChannel(messenger, Constants.BIO_AUTH_PROMPT_METHOD_CHANNEL);
-        faceManagerMethodChannel = new MethodChannel(messenger, Constants.FACE_MANAGER_METHOD_CHANNEL);
         fidoClientMethodChannel = new MethodChannel(messenger, Constants.FIDO_CLIENT_METHOD_CHANNEL);
     }
 
     private void setHandlers(BinaryMessenger messenger, Activity activity) {
-        bioAuthnManagerMethodChannel.setMethodCallHandler(new BioAuthnManagerMethodHandler(activity));
-        bioAuthnPromptMethodChannel.setMethodCallHandler(new BioAuthnPromptMethodHandler(activity, messenger));
-        faceManagerMethodChannel.setMethodCallHandler(new FaceManagerMethodHandler(activity, messenger));
-
         FidoClientMethodHandler handler = new FidoClientMethodHandler(activity);
         if (mActivityPluginBinding != null) {
             mActivityPluginBinding.addActivityResultListener(handler);
@@ -66,9 +53,6 @@ public class HuaweiFidoPlugin implements FlutterPlugin, ActivityAware {
     }
 
     private void removeChannels() {
-        bioAuthnManagerMethodChannel = null;
-        bioAuthnPromptMethodChannel = null;
-        faceManagerMethodChannel = null;
         fidoClientMethodChannel = null;
     }
 
@@ -106,9 +90,6 @@ public class HuaweiFidoPlugin implements FlutterPlugin, ActivityAware {
 
     @Override
     public void onDetachedFromActivity() {
-        bioAuthnManagerMethodChannel.setMethodCallHandler(null);
-        bioAuthnPromptMethodChannel.setMethodCallHandler(null);
-        faceManagerMethodChannel.setMethodCallHandler(null);
         fidoClientMethodChannel.setMethodCallHandler(null);
         mActivityPluginBinding = null;
     }

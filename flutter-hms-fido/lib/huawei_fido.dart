@@ -22,12 +22,6 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-part './src/bioauthn/bio_authn_manager.dart';
-part './src/bioauthn/bio_authn_prompt.dart';
-part './src/bioauthn/bio_authn_prompt_info.dart';
-part './src/bioauthn/bio_authn_result.dart';
-part './src/bioauthn/cipher_factory.dart';
-part './src/bioauthn/face_manager.dart';
 part './src/fido/fido2_client.dart';
 part './src/fido/request/authenticator_selection_criteria.dart';
 part './src/fido/request/public_key_credential_creation_options.dart';

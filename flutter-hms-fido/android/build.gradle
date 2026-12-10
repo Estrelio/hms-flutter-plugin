@@ -45,7 +45,6 @@ android {
 
 dependencies {
     implementation 'com.huawei.hms:fido-fido2:6.3.0.304'
-    implementation 'com.huawei.hms:fido-bioauthn-androidx:6.3.0.304'
 }
 
 // Force Gradle to use the JDK compiler from JAVA_HOME in all environments (including codecheck containers)

@@ -58,6 +58,8 @@ public class FidoClientMethodHandler implements MethodChannel.MethodCallHandler,
     private final Activity activity;
 
     private MethodChannel.Result mResult;
+    // The call that waits for the FIDO2 activity, and nothing else. mResult is every call's, and stays set after its reply.
+    private MethodChannel.Result mActivityResult;
     private Fido2Client fido2Client;
     private String loggerKey;
 
@@ -202,6 +204,7 @@ public class FidoClientMethodHandler implements MethodChannel.MethodCallHandler,
     }
 
     private void getRegisterIntent(MethodCall call) {
+        final MethodChannel.Result result = mResult;
         HMSLogger.getInstance(activity.getApplicationContext())
                 .startMethodExecutionTimer(loggerKey);
         fido2Client = Fido2.getFido2Client(activity);
@@ -221,10 +224,11 @@ public class FidoClientMethodHandler implements MethodChannel.MethodCallHandler,
                 if (!fido2Intent.canLaunch()) {
                     HMSLogger.getInstance(activity.getApplicationContext())
                             .sendSingleEvent(loggerKey, "-1");
-                    mResult.error(TAG, "Can not launch Fido2Intent", "");
+                    result.error(TAG, "Can not launch Fido2Intent", "");
                     return;
                 }
                 Log.i(TAG, "Registration intent success");
+                mActivityResult = result;
                 fido2Intent.launchFido2Activity(activity, Fido2Client.REGISTRATION_REQUEST);
             }
 
@@ -232,19 +236,20 @@ public class FidoClientMethodHandler implements MethodChannel.MethodCallHandler,
             public void onFailure(int i, CharSequence charSequence) {
                 HMSLogger.getInstance(activity.getApplicationContext())
                         .sendSingleEvent(loggerKey, String.valueOf(i));
-                mResult.error(TAG, String.valueOf(i), charSequence);
+                result.error(TAG, String.valueOf(i), charSequence);
             }
         });
     }
     
     private void getAuthIntent(MethodCall call) {
+        final MethodChannel.Result result = mResult;
         HMSLogger.getInstance(activity.getApplicationContext())
                 .startMethodExecutionTimer(loggerKey);
 
         if (fido2Client == null) {
             HMSLogger.getInstance(activity.getApplicationContext())
                     .sendSingleEvent(loggerKey, Constants.UNINITIALIZED_OBJECT);
-            mResult.error(TAG, "Fifo2Client must be initialized", Constants.UNINITIALIZED_OBJECT);
+            result.error(TAG, "Fifo2Client must be initialized", Constants.UNINITIALIZED_OBJECT);
             return;
         }
 
@@ -263,10 +268,11 @@ public class FidoClientMethodHandler implements MethodChannel.MethodCallHandler,
             public void onSuccess(Fido2Intent intent) {
                 if (!intent.canLaunch()) {
                     HMSLogger.getInstance(activity.getApplicationContext()).sendSingleEvent(loggerKey, "-1");
-                    mResult.error(TAG, "Can not launch Fido2Intent", "");
+                    result.error(TAG, "Can not launch Fido2Intent", "");
                     return;
                 }
                 Log.i(TAG, "Authentication intent success");
+                mActivityResult = result;
                 intent.launchFido2Activity(activity, Fido2Client.AUTHENTICATION_REQUEST);
             }
 
@@ -274,35 +280,48 @@ public class FidoClientMethodHandler implements MethodChannel.MethodCallHandler,
             public void onFailure(int i, CharSequence charSequence) {
                 HMSLogger.getInstance(activity.getApplicationContext())
                         .sendSingleEvent(loggerKey, String.valueOf(i));
-                mResult.error(TAG, String.valueOf(i), charSequence);
+                result.error(TAG, String.valueOf(i), charSequence);
             }
         });
     }
 
     @Override
     public boolean onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode != Activity.RESULT_OK) {
-            HMSLogger.getInstance(activity.getApplicationContext())
-                    .sendSingleEvent(loggerKey, String.valueOf(resultCode));
-            mResult.error(TAG, String.valueOf(resultCode), "");
+        // Android hands this plugin the result of every activity the app starts, other plugins' included, and the FIDO2
+        // request codes are 0 and 1. A result is this plugin's only while one of its calls waits for it.
+        if (requestCode != Fido2Client.REGISTRATION_REQUEST && requestCode != Fido2Client.AUTHENTICATION_REQUEST) {
             return false;
         }
+        if (mActivityResult == null) {
+            return false;
+        }
+        final MethodChannel.Result result = mActivityResult;
+        mActivityResult = null;
 
-        switch (requestCode) {
-            case Fido2Client.REGISTRATION_REQUEST:
-                Fido2RegistrationResponse regResponse = fido2Client.getFido2RegistrationResponse(data);
-                HMSLogger.getInstance(activity.getApplicationContext()).sendSingleEvent(loggerKey);
-                mResult.success(FidoBuilder.getRegistrationResponse(regResponse));
-                break;
-            case Fido2Client.AUTHENTICATION_REQUEST:
-                Fido2AuthenticationResponse authResponse = fido2Client.getFido2AuthenticationResponse(data);
-                HMSLogger.getInstance(activity.getApplicationContext()).sendSingleEvent(loggerKey);
-                mResult.success(FidoBuilder.getAuthenticationResponse(authResponse));
-                break;
-            default:
-                break;
+        if (resultCode == Activity.RESULT_CANCELED) {
+            HMSLogger.getInstance(activity.getApplicationContext())
+                    .sendSingleEvent(loggerKey, String.valueOf(resultCode));
+            result.error(Constants.CANCELLED, String.valueOf(resultCode), "");
+            return true;
         }
 
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            HMSLogger.getInstance(activity.getApplicationContext())
+                    .sendSingleEvent(loggerKey, String.valueOf(resultCode));
+            result.error(TAG, String.valueOf(resultCode), "");
+            return true;
+        }
+
+        if (requestCode == Fido2Client.REGISTRATION_REQUEST) {
+            Fido2RegistrationResponse regResponse = fido2Client.getFido2RegistrationResponse(data);
+            HMSLogger.getInstance(activity.getApplicationContext()).sendSingleEvent(loggerKey);
+            result.success(FidoBuilder.getRegistrationResponse(regResponse));
+            return true;
+        }
+
+        Fido2AuthenticationResponse authResponse = fido2Client.getFido2AuthenticationResponse(data);
+        HMSLogger.getInstance(activity.getApplicationContext()).sendSingleEvent(loggerKey);
+        result.success(FidoBuilder.getAuthenticationResponse(authResponse));
         return true;
     }
 }
