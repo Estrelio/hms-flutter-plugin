@@ -9,7 +9,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.6.0'
+        classpath 'com.android.tools.build:gradle:8.3.2'
     }
 }
 
@@ -24,23 +24,38 @@ rootProject.allprojects {
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion 30
-    buildToolsVersion "30.0.3"
+    namespace 'com.huawei.hms.flutter.fido'
+
+    compileSdkVersion 34
 
     defaultConfig {
-        minSdkVersion 19
-        targetSdkVersion 30
+        minSdkVersion 21
+        targetSdkVersion 34
     }
+
     lintOptions {
         disable 'InvalidPackage'
     }
+
     compileOptions {
-        targetCompatibility JavaVersion.VERSION_1_8
-        sourceCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 }
 
 dependencies {
     implementation 'com.huawei.hms:fido-fido2:6.3.0.304'
     implementation 'com.huawei.hms:fido-bioauthn-androidx:6.3.0.304'
+}
+
+// Force Gradle to use the JDK compiler from JAVA_HOME in all environments (including codecheck containers)
+tasks.withType(JavaCompile).configureEach {
+    options.fork = true
+    def javaHome = System.getenv("JAVA_HOME")
+    if (javaHome != null) {
+        def javacPath = new File(javaHome, "bin/javac")
+        if (javacPath.exists()) {
+            options.forkOptions.executable = javacPath.absolutePath
+        }
+    }
 }

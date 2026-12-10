@@ -1,5 +1,5 @@
 /*
-    Copyright 2021-2022. Huawei Technologies Co., Ltd. All rights reserved.
+    Copyright 2021-2026. Huawei Technologies Co., Ltd. All rights reserved.
 
     Licensed under the Apache License, Version 2.0 (the "License")
     you may not use this file except in compliance with the License.
@@ -31,7 +31,6 @@ import io.flutter.embedding.engine.plugins.activity.ActivityAware;
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodChannel;
-import io.flutter.plugin.common.PluginRegistry.Registrar;
 
 public class HuaweiFidoPlugin implements FlutterPlugin, ActivityAware {
     private FlutterPluginBinding mFlutterPluginBinding;
@@ -41,11 +40,6 @@ public class HuaweiFidoPlugin implements FlutterPlugin, ActivityAware {
     private MethodChannel bioAuthnPromptMethodChannel;
     private MethodChannel faceManagerMethodChannel;
     private MethodChannel fidoClientMethodChannel;
-
-    public static void registerWith(Registrar registrar) {
-        HuaweiFidoPlugin plugin = new HuaweiFidoPlugin();
-        plugin.onAttachedToEngine(registrar.messenger(), registrar.activity());
-    }
 
     private void onAttachedToEngine(final BinaryMessenger messenger, final Activity activity) {
         initChannels(messenger);

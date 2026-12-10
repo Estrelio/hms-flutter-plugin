@@ -27,16 +27,16 @@ HUAWEI FIDO Plugin provides your app with FIDO2 based on the WebAuthn standard. 
 
     Entrance to FIDO2 APIs. Allows registration and authentication through platform authenticators or cross platform authenticators.
 
-[Learn More](https://developer.huawei.com/consumer/en/doc/development/HMS-Plugin-Guides/introduction-0000001096579081?ha_source=hms1)
+[> Learn More](https://developer.huawei.com/consumer/en/doc/development/HMSCore-Guides/service-introduction-0000001050040060?ha_source=hms1)
 
 ## Installation
 
-Please see [pub.dev](https://pub.dev/packages/huawei_fido/install) and [AppGallery Connect Configuration](https://developer.huawei.com/consumer/en/doc/development/HMS-Plugin-Guides/config-agc-0000001077561434?ha_source=hms1).
+Please see [pub.dev](https://pub.dev/packages/huawei_fido/install) and [AppGallery Connect Configuration](https://developer.huawei.com/consumer/en/doc/HMS-Plugin-Guides-V1/config-agc-0000001077561434-V1).
 
 ## Documentation
 
-- [Quick Start](https://developer.huawei.com/consumer/en/doc/development/HMS-Plugin-Guides/integrate-fido-client-0000001077890662?ha_source=hms1)
-- [Reference](https://developer.huawei.com/consumer/en/doc/development/HMS-Plugin-References/overview-0000001096697417?ha_source=hms1)
+- [About the Service](https://developer.huawei.com/consumer/en/doc/HMS-Plugin-Guides-V1/introduction-0000001096579081-V1)
+- [Development Guide](https://developer.huawei.com/consumer/en/doc/HMS-Plugin-Guides-V1/dev-process-0000001096440097-V1)
 
 ### Additional Topics
 - To learn more about WebAuthn, please refer [here](https://www.w3.org/TR/webauthn/#webauthn-client).

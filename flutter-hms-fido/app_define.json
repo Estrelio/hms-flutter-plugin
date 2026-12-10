@@ -1,0 +1,10 @@
+{
+  "fileVersion": "1",
+  "name": "Flutter-Hms-FIDO",
+  "description": "HUAWEI FIDO Kit plugin for Flutter",
+  "version": "6.3.0.306",
+  "zipName": "flutter-fido-package",
+  "packageName": "huawei_fido",
+  "type": "microService",
+  "processes": { "Flutter-Hms-FIDO": { "subscribes": [] } }
+}
