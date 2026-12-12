@@ -1,0 +1,14 @@
+{
+  "fileVersion": "1",
+  "name": "Flutter-Hms-Push",
+  "description": "",
+  "version": "6.15.0.300",
+  "type": "microService",
+  "zipName": "flutter-push-package",
+  "packageName": "huawei_push",
+  "processes": {
+    "Flutter-Hms-Push": {
+      "subscribes": []
+    }
+  }
+}

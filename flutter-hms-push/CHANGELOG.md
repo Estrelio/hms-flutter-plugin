@@ -1,3 +1,52 @@
+## 6.15.0+300
+
+**AOSP 16 (Android 16) Migration**
+- Scheduled local notification and receiver compatibility updates.
+- Host app must declare `SCHEDULE_EXACT_ALARM` for exact alarms (API 31+, required on newer Android versions).
+- Fall back ro inexact alarms when exact scheduling is denied or throws `SecurityException` (Android 16 included).
+- Fix local notification `PendingIntent` flags for Android 16 (`FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`).
+- Set `HmsLocalNotificationsReceiver` to `android:exported="false"` (manifest requirement).
+
+## 6.14.0+300
+
+- This package supports Android 16KB page size for improved performance and compatibility.
+
+**Build System Updates**
+- Upgraded Android Gradle Plugin to 8.3.1.
+- Updated Gradle wrapper to 8.4.0.
+- Updated targetSdkVersion to 34.
+- Added proper Flutter SDK embedding support for compatibility with modern Flutter versions.
+- Disabled Jetifieras it's no longer needed with AndroidX - improves build speed.
+
+**AndroidManifest.xml Updates**
+- Removed deprecated `package` attribute from AndroidManifest.xml.
+- Package declaration now uses `namespace` in build.gradle (AGP 8.x standard).
+- Fixed XML parsing error in example app's AndroidManifest.xml
+
+**Dependencies**
+- Added `androidx.annotation.annotation:1.9.1` for proper annotation support.
+- com.facebook.fresco:fresco updated to 3.4.0
+
+**Bug Fixes**
+- Fixed Flutter embedding v2 compatibility issues.
+- Resolved build errors related to missing Flutter SDK dependencies.
+- Fixed namespace configuration for better Android build compatibility.
+- Fixed XML parsing errors caused by invalid placeholder values.
+
+**Technical Improvements**
+- Modernized settings.gradle with pluginManagement block.
+- Updated to declarative plugin configuration in app/build.gradle.
+- Enhanced build configuration for better compatibility with Flutter 3.x.
+- Modernized Android library configuration following AGP 8.x best practices.
+
+## 6.13.0+300
+
+- Updated Push SDK to the latest version 6.13.0.300.
+
+## 6.12.0+303
+
+- Minor optimization.
+
 ## 6.12.0+302
 
 - Fixed stability and performance issues.

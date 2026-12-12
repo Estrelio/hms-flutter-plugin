@@ -17,6 +17,20 @@ This plugin enables communication between Huawei Push Kit SDK and Flutter platfo
 
 Please see [pub.dev](https://pub.dev/packages/huawei_push/install) and [AppGallery Connect Configuration](https://developer.huawei.com/consumer/en/doc/development/HMS-Plugin-Guides/config-agc-0000001050178043?ha_source=hms1).
 
+### Android: scheduled local notifications and exact alarms
+
+If you use **scheduled local notifications**, the plugin schedules them with `AlarmManager#setExact` / `setExactAndAllowWhileIdle` on supported API levels. From **Android 12 (API 31)** onward, the **host app** must hold `android.permission.SCHEDULE_EXACT_ALARM` for those APIs to succeed.
+
+**What you should do:** add the permission to your app module's `android/app/src/main/AndroidManifest.xml` (not supplided by this plugin so each app controls its own manifest):
+
+```xml
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+```
+
+On **Android 13+**, the user or device policy can still deny exact alarms. The plugin checks `AlarmManager#canScheduleExactAlarms()` and, when exact scheduling is not allowed, falls back to an **inexact** alarm to avoid a `SecurityException` (timing may be less precise). If your product requires strict fire times, guide users to grant permission in system settings when needed.
+
+`USE_EXACT_ALARM` applies only to specific app categories (e.g. alarm clock); most apps should use `SCHEDULE_EXACT_ALARM` as above. See [Schecule exact alarms are denied by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) on developer.android.com.
+
 ## Documentation
 
 - [Quick Start](https://developer.huawei.com/consumer/en/doc/development/HMS-Plugin-Guides/basiccapabilities-0000001050417999?ha_source=hms1)

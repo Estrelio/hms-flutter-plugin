@@ -1,5 +1,5 @@
 /*
-    Copyright 2020-2024. Huawei Technologies Co., Ltd. All rights reserved.
+    Copyright 2020-2026. Huawei Technologies Co., Ltd. All rights reserved.
 
     Licensed under the Apache License, Version 2.0 (the "License")
     you may not use this file except in compliance with the License.
@@ -284,12 +284,22 @@ class _HomePageState extends State<HomePage> {
 
   void getInitialNotification() async {
     final dynamic initialNotification = await Push.getInitialNotification();
-    showResult('getInitialNotification', initialNotification.toString());
+    showResult(
+      'getInitialNotification',
+      initialNotification == null
+          ? 'null — expected unless the app was opened by tapping a notification.'
+          : initialNotification.toString(),
+    );
   }
 
   void getInitialIntent() async {
     final String? initialIntent = await Push.getInitialIntent();
-    showResult('getInitialIntent', initialIntent);
+    showResult(
+      'getInitialIntent',
+      initialIntent == null || initialIntent.isEmpty
+          ? 'empty — expected unless opened via a deep link / custom intent filter.'
+          : initialIntent,
+    );
   }
 
   void getAgConnectValues() async {
@@ -308,7 +318,10 @@ class _HomePageState extends State<HomePage> {
       String? result = await Push.consentOn();
       showResult('consentOn', result);
     } catch (e) {
-      showResult('consentOn', '$e');
+      showResult(
+        'consentOn',
+        '$e — Push consent API is not supported on this device/region/account.',
+      );
     }
   }
 
@@ -317,7 +330,10 @@ class _HomePageState extends State<HomePage> {
       String? result = await Push.consentOff();
       showResult('consentOff', result);
     } catch (e) {
-      showResult('consentOff', '$e');
+      showResult(
+        'consentOff',
+        '$e — Push consent API is not supported on this device/region/account.',
+      );
     }
   }
 
@@ -716,6 +732,12 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
   TextEditingController logTextController = TextEditingController();
 
   late Map<String, dynamic> receivedNotification;
+
+  /// Channel id created by the plugin: {@code huawei-hms-flutter-push-channel-id-<importance>}.
+  /// With [Importance.MAX] this is {@code ...-id-5} (Android IMPORTANCE_MAX).
+  static const String _defaultLocalChannelId =
+      'huawei-hms-flutter-push-demo-channel';
+
   Map<String, dynamic> defaultNotification = <String, dynamic>{
     HMSLocalNotificationAttr.TITLE: 'Notification Title',
     HMSLocalNotificationAttr.MESSAGE: 'Notification Message',
@@ -747,7 +769,8 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
         'int_val': 15,
       },
     ),
-    // HMSLocalNotificationAttr.CHANNEL_ID: 'huawei-hms-flutter-push-channel-id', // Please read the Android Documentation before using this param
+    HMSLocalNotificationAttr.CHANNEL_ID:
+        _defaultLocalChannelId // Please read the Android Documentation before using this param
   };
 
   Map<String, dynamic> _constructNotificationMap() {
@@ -924,7 +947,7 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
       );
       showResult(
         'localNotificationRepeat',
-        response.toString(),
+        '${response.toString()} (repeats via alarm; needs SCHEDULE_EXACT_ALARM on Android 12 )',
       );
     } catch (e) {
       showResult(
@@ -945,34 +968,37 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
       );
       showResult(
         'localNotificationScheduled',
-        response.toString(),
+        '${response.toString()} (fires in ~2 min; grant Alarms & reminders if needed on Android 12 )',
       );
     } catch (e) {
       showResult(
         'localNotificationScheduledError',
-        e.toString(),
+        '$e — add SCHEDULE_EXACT_ALARM to app manifest and enable '
+            '"Alarms & reminders" for this app in system settings.',
       );
     }
   }
 
   void _channelBlocked() async {
     bool blocked = await Push.channelBlocked(
-      'huawei-hms-flutter-push-channel-id-4-default',
+      _defaultLocalChannelId,
     );
     showResult(
       'channelBlocked',
-      blocked.toString(),
+      '$blocked (channel: $_defaultLocalChannelId). '
+          'Send a local notification first if the channel was never created.',
     );
   }
 
   void _channelExists() async {
+    final List<String> channels = await Push.getChannels();
     bool exists = await Push.channelExists(
-      'huawei-hms-flutter-push-channel-id-4-default',
+      _defaultLocalChannelId,
     );
     showResult(
-      'channelExists',
-      exists.toString(),
-    );
+        'channelExists',
+        '$exists (channel: $_defaultLocalChannelId). '
+            'All channels: $channels');
   }
 
   void _getChannels() async {
@@ -985,7 +1011,7 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
 
   void _deleteChannel() async {
     String result = await Push.deleteChannel(
-      'huawei-hms-flutter-push-channel-id-4-default',
+      _defaultLocalChannelId,
     );
     showResult(
       'deleteChannel',
@@ -1204,17 +1230,17 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
           Row(
             children: <Widget>[
               customButton(
-                '+ Ongoing',
+                '  Ongoing',
                 () => _localNotificationOngoing(),
                 color: Colors.blue,
               ),
               customButton(
-                '+ Sound',
+                '  Sound',
                 () => _localNotificationSound(),
                 color: Colors.blue,
               ),
               customButton(
-                '+ Vibrate',
+                '  Vibrate',
                 () => _localNotificationVibrate(),
                 color: Colors.blue,
               ),
@@ -1223,17 +1249,17 @@ class _LocalNotificationPageState extends State<LocalNotificationPage> {
           Row(
             children: <Widget>[
               customButton(
-                '+ BigImage',
+                '  BigImage',
                 () => _localNotificationBigImage(),
                 color: Colors.blue,
               ),
               customButton(
-                '+ Repeat',
+                '  Repeat',
                 () => _localNotificationRepeat(),
                 color: Colors.blue,
               ),
               customButton(
-                '+ Scheduled',
+                '  Scheduled',
                 () => _localNotificationScheduled(),
                 color: Colors.blue,
               ),
@@ -1388,7 +1414,8 @@ class _MultiSenderPageState extends State<MultiSenderPage> {
 
   void _onMultiSenderTokenError(dynamic error) {
     showResult(
-      '[onMultiSenderTokenError]$error',
+      '[onMultiSenderTokenError]$error — enable Multi-sender in AGC Push Kit '
+      'and replace <subjectId> with the sender app project ID.',
     );
   }
 
@@ -1528,7 +1555,7 @@ class _MultiSenderPageState extends State<MultiSenderPage> {
       '<profileId>',
     ).then(
       (_) => debugPrint(
-        '[addProfile] + Success',
+        '[addProfile]   Success',
       ),
       onError: (dynamic e) => debugPrint(
         '[addProfile] Error:$e',
@@ -1656,7 +1683,8 @@ class _MultiSenderPageState extends State<MultiSenderPage> {
                   ),
                   onError: (dynamic e) => showResult(
                     'getMultiSenderToken Error:',
-                    e.toString(),
+                    '$e — AGC Multi-sender must be enabled; set a real subjectId '
+                        '(sender project ID), not <subjectId>.',
                   ),
                 ),
               ),

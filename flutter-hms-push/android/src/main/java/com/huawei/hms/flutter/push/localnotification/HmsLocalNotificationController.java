@@ -1,5 +1,5 @@
 /*
- * Copyright 2020-2024. Huawei Technologies Co., Ltd. All rights reserved.
+ * Copyright 2020-2026. Huawei Technologies Co., Ltd. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License")
  * you may not use this file except in compliance with the License.
@@ -335,7 +335,7 @@ public class HmsLocalNotificationController {
             PendingIntent pendingIntent;
             if (android.os.Build.VERSION.SDK_INT >= 23) {
                 pendingIntent = PendingIntent.getActivity(context, notificationID, intent,
-                    PendingIntent.FLAG_IMMUTABLE);
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             } else {
                 pendingIntent = PendingIntent.getActivity(context, notificationID, intent,
                     PendingIntent.FLAG_UPDATE_CURRENT);
@@ -417,7 +417,7 @@ public class HmsLocalNotificationController {
 
                     if (android.os.Build.VERSION.SDK_INT >= 23) {
                         pendingActionIntent = PendingIntent.getBroadcast(context, notificationID, actionIntent,
-                            PendingIntent.FLAG_IMMUTABLE);
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                     } else {
                         pendingActionIntent = PendingIntent.getBroadcast(context, notificationID, actionIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT);
@@ -508,15 +508,42 @@ public class HmsLocalNotificationController {
             return;
         }
 
+        AlarmManager alarmManager = getAlarmManager();
+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
-            getAlarmManager().set(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
-        } else {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
+            return;
+        }
+
+        scheduleAlarm(alarmManager, fireDate, allowWhileIdle, pendingIntent);
+    }
+
+    /**
+     * Schedules a local notification alarm. Uses exact alarms when allowed (API 31  requires
+     * SCHEDULE_EXACT_ALARM in the host app manifest). Falls back to inexact {@link AlarmManager#set}
+     * when permission is missing or {@link SecurityException} is thrown (e.g. Android 15).
+     */
+    private void scheduleAlarm(AlarmManager alarmManager, long fireDate, boolean allowWhileIdle,
+        PendingIntent pendingIntent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            Log.w(TAG,
+                "Cannot schedule exact alarms; using inexact AlarmManager#set. Declare SCHEDULE_EXACT_ALARM in the host app and grant it in system settings for precise times.");
+            alarmManager.set(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
+            return;
+        }
+
+        try {
             if (allowWhileIdle && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                // Doze Mode
-                getAlarmManager().setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
             } else {
-                getAlarmManager().setExact(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
+                alarmManager.set(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
             }
+        } catch (SecurityException e) {
+            Log.w(TAG,
+                "Exact alarm denied (" + e.getMessage() + "); using inexact AlarmManager#set.", e);
+            alarmManager.set(AlarmManager.RTC_WAKEUP, fireDate, pendingIntent);
         }
     }
 
@@ -528,7 +555,8 @@ public class HmsLocalNotificationController {
             intent.putExtra(Core.ScheduledPublisher.NOTIFICATION_ID, id);
             intent.putExtras(bundle);
             if (android.os.Build.VERSION.SDK_INT >= 23) {
-                return PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_IMMUTABLE);
+                return PendingIntent.getBroadcast(context, id, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             }
             return PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT);
         } catch (Exception e) {
