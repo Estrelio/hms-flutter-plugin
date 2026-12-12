@@ -304,6 +304,7 @@ public class PushPlugin implements FlutterPlugin, MethodCallHandler, ActivityAwa
                 break;
             case showToast:
                 Toast.makeText(context, Utils.getStringArgument(call, Param.MESSAGE.code()), Toast.LENGTH_LONG).show();
+                result.success(null);
                 break;
             default:
                 onMethodCallDotting(call, result);
@@ -314,9 +315,11 @@ public class PushPlugin implements FlutterPlugin, MethodCallHandler, ActivityAwa
         switch (Method.valueOf(call.method)) {
             case enableLogger:
                 HMSLogger.getInstance(context).enableLogger();
+                result.success(null);
                 break;
             case disableLogger:
                 HMSLogger.getInstance(context).disableLogger();
+                result.success(null);
                 break;
             default:
                 onMethodCallHmsProfile(call, result);
@@ -342,6 +345,7 @@ public class PushPlugin implements FlutterPlugin, MethodCallHandler, ActivityAwa
                 break;
             case getMultiSenderToken:
                 hmsInstanceId.getMultiSenderToken(Utils.getStringArgument(call, Param.SUBJECT_ID.code()));
+                result.success(null);
                 break;
             case deleteMultiSenderToken:
                 hmsInstanceId.deleteMultiSenderToken(Utils.getStringArgument(call, Param.SUBJECT_ID.code()), result);
