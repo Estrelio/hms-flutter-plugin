@@ -44,6 +44,20 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+            all {
+                testLogging {
+                    events "passed", "skipped", "failed", "standardOut", "standardError"
+                }
+                // Recommended for Robolectric 4.17 on JDK 17 and later: https://robolectric.org/getting-started/
+                jvmArgs "-Xmx4G", "--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.util=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED"
+            }
+        }
+    }
 }
 
 dependencies {
@@ -57,6 +71,13 @@ dependencies {
     // AndroidX dependencies
     implementation "androidx.annotation:annotation:1.8.2"
     implementation "androidx.core:core:1.13.1"
+
+    // Estrelio fork: tests that every method call Dart awaits gets a reply.
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "androidx.test:core:1.7.0"
+    testImplementation "org.mockito:mockito-core:5.23.0"
+    testImplementation "org.robolectric:robolectric:4.17"
+    testImplementation "com.google.code.findbugs:jsr305:3.0.2"
 }
 
 // Force Gradle to use the JDK compiler from JAVA_HOME in all environments (including codecheck containers)

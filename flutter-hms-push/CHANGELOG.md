@@ -1,3 +1,8 @@
+## 6.15.0+300 (Estrelio fork)
+
+- Every method call that Dart awaits now replies: `showToast`, `enableLogger`, `disableLogger` and `getMultiSenderToken` called no `result`, so their Futures never completed.
+- Adds Robolectric tests for those replies: `./gradlew :huawei_push:testDebugUnitTest`.
+
 ## 6.15.0+300
 
 **AOSP 16 (Android 16) Migration**
