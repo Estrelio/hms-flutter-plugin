@@ -4,37 +4,44 @@ version '1.0'
 buildscript {
     repositories {
         google()
-        jcenter()
-        maven {url 'https://developer.huawei.com/repo/'}
+        mavenCentral()
+        maven { url 'https://developer.huawei.com/repo/' }
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.5.0'
+        classpath 'com.android.tools.build:gradle:8.3.1'
     }
 }
 
 rootProject.allprojects {
     repositories {
         google()
-        jcenter()
-        maven {url 'https://developer.huawei.com/repo/'}
+        mavenCentral()
+        maven { url 'https://developer.huawei.com/repo/' }
     }
 }
 
 apply plugin: 'com.android.library'
 
 android {
-     compileSdkVersion 30
-    buildToolsVersion "30.0.3"
+    namespace 'com.huawei.agconnectcore'
+    compileSdk 35
 
     defaultConfig {
-        minSdkVersion 18
-        targetSdkVersion 30
+        minSdkVersion 21
+        targetSdkVersion 35
     }
-    lintOptions {
+
+    lint {
         disable 'InvalidPackage'
     }
-    dependencies {
-        implementation  'com.huawei.agconnect:agconnect-core:1.9.0.300'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'com.huawei.agconnect:agconnect-core:1.9.1.304'
 }
